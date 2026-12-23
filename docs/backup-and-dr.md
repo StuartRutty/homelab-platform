@@ -6,20 +6,21 @@ here; the restore drill is the point.
 
 ## Design
 
-- **One encrypted repository** (restic) covers both server hosts. The
+- **One encrypted repository** (restic) covers all three server hosts. The
   repository only opens with its password; the password is escrowed in the
   platform's own password manager — if it weren't, one OS reinstall would
   turn every snapshot into a brick.
-- The media host pushes its snapshots over the LAN to an **append-only**
-  restic server on the ops host: basic-authenticated, and append-only means
-  a compromised or malfunctioning client can add snapshots but cannot delete
-  or rewrite existing ones.
+- Remote server hosts (the media host and Ubuntu infrastructure node) push
+  their snapshots over the LAN to an **append-only** restic server on the
+  ops host: basic-authenticated, and append-only means a compromised or
+  malfunctioning client can add snapshots but cannot delete or rewrite
+  existing ones.
 - **Retention** — 7 daily, 4 weekly, 6 monthly — is applied by the ops
-  host's nightly job only. The media host's job runs later in the night so
-  the two schedules never collide on the shared repo.
-- **Cadence:** both hosts snapshot nightly, staggered so the two jobs never
-  collide on the shared repo; the retention policy bounds recovery history
-  to roughly six months at any given time.
+  host's nightly job only. Remote hosts run later in the night so jobs
+  never collide on the shared repo.
+- **Cadence:** all three server hosts snapshot nightly, staggered so jobs
+  never collide on the shared repo; the retention policy bounds recovery
+  history to roughly six months at any given time.
 
 ## Coverage: audited, not assumed
 
