@@ -1,10 +1,9 @@
-# Homelab Platform: a two-host container platform with real backups, a written threat model, and an agent gateway
+# Homelab Platform: a three-host hybrid Linux/Windows platform with verified backups, a written threat model, and an agent gateway
 
-I'm a delivery and technical program manager. This repo documents the
-self-hosted platform I run at home — not as a hobby tour, but as an
-operations case study: how it's built, how it's backed up, how its exposure
-was audited, and how it was extended for AI agent clients without weakening
-any of that.
+I'm a systems and infrastructure engineer. This repo documents the hybrid
+Linux/Windows platform I run at home — not as a hobby tour, but as an
+operations case study: how it's built, monitored, backed up, audited for
+exposure, and extended for AI agent clients without weakening any of that.
 
 Sanitized public version: patterns, decisions, and verified numbers.
 Hostnames, addresses, credentials, and personal-data details are omitted by
@@ -14,14 +13,15 @@ design.
 
 | | |
 |---|---|
-| Hosts | 4, two of them servers — an ops host (low-power mini PC, 16 GB) and a media host (Ryzen 7, 32 GB, mid-range GPU), plus a Linux desktop and a living-room PC |
-| Running containers | 50+ across the two server hosts |
-| Ingress | **One** reverse proxy for everything; **zero inbound ports** on the router |
-| Public edge | An outbound-only tunnel; the same URLs work on and off the LAN, with real certificates in both directions |
-| Backups | Nightly snapshots from both server hosts into one encrypted, append-only repo; retention 7 daily / 4 weekly / 6 monthly |
-| Restore assurance | A restore drill that runs **itself monthly**: integrity check plus an actual restore of live data, verified, then cleaned up |
-| Unattended assurance | A weekly container vulnerability scan across both hosts, a weekly fleet patch/CVE sweep, a weekly automated audit of public exposure against the proxy config, and a monthly scheduler-hygiene sweep |
-| Documentation | Markdown docs, git-versioned; the deployment pattern is a template, not folklore |
+| Hosts | 3 server hosts — an ops host (low-power mini PC, 16 GB, Windows), a media host (Ryzen 7, 32 GB, mid-range GPU, Windows), and an Ubuntu infrastructure node (Dell OptiPlex, i7-8700, 8 GB) — administered from an Ubuntu Linux desktop |
+| Running containers | 60+ across the three server hosts via Docker Compose |
+| Ingress & DNS | **One** Caddy reverse proxy with Let's Encrypt TLS (ACME DNS-01) and internal Pi-hole/Unbound DNS; **zero inbound ports** on the router; database containers publish no host ports |
+| Public edge & access | Cloudflare Tunnel with Cloudflare Zero Trust access policies on sensitive services; the same URLs work on and off the LAN with real certificates in both directions |
+| Monitoring & security | Uptime Kuma with ntfy alerts, Beszel host metrics, CrowdSec at the public reverse proxy, and weekly exposure and security sweeps |
+| Backups | Nightly encrypted restic snapshots from all three server hosts into one central, append-only repo; retention 7 daily / 4 weekly / 6 monthly |
+| Restore assurance | A restore drill that runs **itself monthly**: integrity check plus an actual restore of live data, verified, then cleaned up, paired with a coverage audit mapping every named volume in use to a snapshot |
+| Unattended assurance | A weekly container vulnerability scan, a weekly fleet patch/CVE sweep, a weekly automated audit of public exposure against the proxy config, and a monthly scheduler-hygiene sweep |
+| Documentation | Markdown docs and an operations runbook, git-versioned; the deployment pattern is a template, not folklore |
 
 ![The platform shape](docs/platform-shape.svg)
 
@@ -42,10 +42,10 @@ design.
   media-file deletes for library maintenance, numeric IDs only) chosen
   over blanket shell access, and the refusal list grows alongside:
   least privilege is a list you maintain, not a posture.
-- **A third node is being recommissioned**: the living-room PC as a
-  headless infrastructure node — second DNS resolver, monitoring, and
-  small on-prem models for utility work (transcription, summaries,
-  classification) — leaving the media host's GPU to interactive jobs.
+- **Three-host hybrid Linux/Windows split.** The ops and media hosts run
+  Docker Compose on Windows while the third server host (Dell OptiPlex on
+  Ubuntu) runs headless Linux infrastructure, monitoring, DNS, and utility
+  workloads — leaving the media host's GPU free for interactive jobs.
 
 ## Start with the interesting parts
 
@@ -108,5 +108,5 @@ design.
 
 ---
 
-*Stuart Rutty — delivery & technical program management, Brooklyn NY.
+*Stuart Rutty — Systems & Infrastructure Engineer, NYC.
 [LinkedIn](https://www.linkedin.com/in/stuartrutty/)*
